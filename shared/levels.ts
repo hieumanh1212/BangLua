@@ -1,4 +1,4 @@
-// Danh sách màn chơi: 10 dễ, 10 trung bình, 46 khó, 5 siêu khó.
+// Danh sách màn chơi: 10 dễ, 10 trung bình, 55 khó, 5 siêu khó.
 // Màn khó là khó ở cách nghĩ (thứ tự bấm nút, gạt cần, ai đi trước), không phải nhảy khó.
 import { EASY } from './levels/easy';
 import { EXPERT } from './levels/expert';
