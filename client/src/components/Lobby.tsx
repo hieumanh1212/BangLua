@@ -121,6 +121,9 @@ function SkinPicker({ room, you, onPick }: { room: RoomView; you: string | null;
   );
 }
 
+/** Nhóm có hơn chừng này màn thì thu gọn */
+const COLLAPSE_AT = 10;
+
 interface LevelPickerProps {
   room: RoomView;
   isHost: boolean;
@@ -133,11 +136,16 @@ const TIERS = Object.keys(TIER_INFO) as Tier[];
 function TierGroup({ tier, room, isHost, level, onLevel }: LevelPickerProps & { tier: Tier }) {
   const info = TIER_INFO[tier];
   const levels = LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.tier === tier);
+  const [open, setOpen] = useState(false);
+  // Nhóm nhiều màn: chỉ hiện vài màn đầu, trừ khi đã mở ra hoặc màn đang chọn nằm ở phần ẩn
+  const long = levels.length > COLLAPSE_AT;
+  const hiddenActive = levels.slice(COLLAPSE_AT).some(({ i }) => i === level);
+  const shown = !long || open || hiddenActive ? levels : levels.slice(0, COLLAPSE_AT);
   return (
     <div className={`tier-group tier-${tier}`}>
       <div className="tier-title">{info.emoji} {info.label} <small className="muted">({levels.length} màn)</small></div>
       <div className="level-grid">
-        {levels.map(({ l, i }) => (
+        {shown.map(({ l, i }) => (
           <button
             key={l.name}
             className={`level-card ${i === level ? 'active' : ''}`}
@@ -150,6 +158,11 @@ function TierGroup({ tier, room, isHost, level, onLevel }: LevelPickerProps & { 
           </button>
         ))}
       </div>
+      {long && !hiddenActive && (
+        <button className="btn-more" onClick={() => setOpen(!open)}>
+          {open ? 'Thu gọn ▲' : `Xem thêm ${levels.length - COLLAPSE_AT} màn ▼`}
+        </button>
+      )}
     </div>
   );
 }

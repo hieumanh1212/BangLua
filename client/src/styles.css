@@ -215,6 +215,10 @@ kbd { border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 6px
 .level-card.active small { color: var(--ink); }
 .level-card:disabled { cursor: default; }
 .level-card:disabled:not(.active) { opacity: 0.6; }
+.btn-more {
+  align-self: center; padding: 0.35rem 1rem; border: var(--border); border-radius: 999px;
+  background: #fff; font-weight: 700; box-shadow: var(--shadow-sm);
+}
 .stars { letter-spacing: 1px; font-size: 1.05em; }
 .star { color: #c9c4d6; }
 .star.on { color: #ffb400; text-shadow: 0 0 1px var(--ink); }

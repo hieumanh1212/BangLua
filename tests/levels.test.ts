@@ -41,11 +41,11 @@ describe('thông số nhảy khớp với giả định của bộ giải', () =
   });
 });
 
-it('có 30 màn: 10 dễ, 10 trung bình, 5 khó, 5 siêu khó, xếp theo thứ tự', () => {
+it('có 71 màn: 10 dễ, 10 trung bình, 46 khó, 5 siêu khó, xếp theo thứ tự', () => {
   const tiers = LEVELS.map((l) => l.tier);
   expect(tiers.filter((t) => t === 'easy')).toHaveLength(10);
   expect(tiers.filter((t) => t === 'medium')).toHaveLength(10);
-  expect(tiers.filter((t) => t === 'hard')).toHaveLength(5);
+  expect(tiers.filter((t) => t === 'hard')).toHaveLength(46);
   expect(tiers.filter((t) => t === 'expert')).toHaveLength(5);
   expect(tiers).toEqual([...tiers].sort((a, b) => ['easy', 'medium', 'hard', 'expert'].indexOf(a) - ['easy', 'medium', 'hard', 'expert'].indexOf(b)));
   expect(new Set(LEVELS.map((l) => l.name)).size).toBe(LEVELS.length);
