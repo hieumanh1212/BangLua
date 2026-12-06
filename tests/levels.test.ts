@@ -41,15 +41,18 @@ describe('thông số nhảy khớp với giả định của bộ giải', () =
   });
 });
 
-it('có 80 màn: 10 dễ, 10 trung bình, 55 khó, 5 siêu khó, xếp theo thứ tự', () => {
+it('có 99 màn: 10 dễ, 10 trung bình, 55 khó, 24 siêu khó, xếp theo thứ tự', () => {
   const tiers = LEVELS.map((l) => l.tier);
   expect(tiers.filter((t) => t === 'easy')).toHaveLength(10);
   expect(tiers.filter((t) => t === 'medium')).toHaveLength(10);
   expect(tiers.filter((t) => t === 'hard')).toHaveLength(55);
-  expect(tiers.filter((t) => t === 'expert')).toHaveLength(5);
+  expect(tiers.filter((t) => t === 'expert')).toHaveLength(24);
   expect(tiers).toEqual([...tiers].sort((a, b) => ['easy', 'medium', 'hard', 'expert'].indexOf(a) - ['easy', 'medium', 'hard', 'expert'].indexOf(b)));
   expect(new Set(LEVELS.map((l) => l.name)).size).toBe(LEVELS.length);
 });
+
+/** Màn siêu khó 3–4 tầng có thể mất vài giây để bộ giải duyệt hết (chỉ chạy trong test, không ảnh hưởng game) */
+const SOLVE_TIMEOUT = 30_000;
 
 const results = new Map<Level, SolveResult>();
 const solved = (level: Level) => {
@@ -69,7 +72,7 @@ describe.each(LEVELS.map((l, i) => [i + 1, l.name, l] as const))('màn %i – %s
     const r = solved(level);
     expect(r.solved, 'giải được').toBe(true);
     expect(r.steps, 'số bước').toBeGreaterThanOrEqual(MIN_STEPS[level.tier]);
-  });
+  }, SOLVE_TIMEOUT);
 
   it('mỗi người nhặt được hết ngọc của mình', () => {
     const r = solved(level);

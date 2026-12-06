@@ -14,7 +14,7 @@ Game phiêu lưu đi cảnh 2 người chơi online trên trình duyệt. **Dudu
 - **Ngọc:** mỗi người chỉ nhặt được ngọc cùng màu với mình.
 - Cả hai cùng đứng ở **cửa của mình** (cửa có biểu tượng 🔥 / ❄️) là qua màn.
 - ⭐ qua màn · ⭐ nhặt hết ngọc · ⭐ về đích trong thời gian quy định. Tất cả các màn đều mở sẵn, chủ phòng chọn màn nào cũng được trong phòng chờ.
-- **80 màn** chia 4 mức: 🌱 **Dễ** (10 màn, làm quen hồ, nút, cần gạt, thang máy) · 🌿 **Trung bình** (10 màn, giữ nút / chở nhau) · 🔥 **Khó** (55 màn) · 💀 **Siêu khó** (5 màn). Màn khó là khó ở **cách nghĩ** — thứ tự gạt cần, ai đứng nút, ai đi trước, cửa / thang máy "ngược" (bật thì đóng, tắt thì mở) — chứ không phải nhảy khó.
+- **99 màn** chia 4 mức: 🌱 **Dễ** (10 màn, làm quen hồ, nút, cần gạt, thang máy) · 🌿 **Trung bình** (10 màn, giữ nút / chở nhau) · 🔥 **Khó** (55 màn) · 💀 **Siêu khó** (24 màn). Màn khó là khó ở **cách nghĩ** — thứ tự gạt cần, ai đứng nút, ai đi trước, cửa / thang máy "ngược" (bật thì đóng, tắt thì mở) — chứ không phải nhảy khó.
 - Kẹt rồi? Bấm **🔄** để cả hai chơi lại màn từ đầu.
 - Có thể "nói" bằng emoji: bong bóng hiện trên đầu nhân vật.
 
@@ -80,7 +80,7 @@ bang-lua/
 ├── shared/
 │   ├── protocol.ts       giao thức + thông số game
 │   ├── levelKit.ts       Builder vẽ màn (40 × 24 ô) + khung toà nhà nhiều tầng
-│   ├── levels.ts         danh sách 80 màn
+│   ├── levels.ts         danh sách 99 màn
 │   ├── levels/           easy.ts · medium.ts · hard.ts · expert.ts
 │   └── physics.ts        vật lý nhân vật, va chạm, cửa trượt / thang máy (client và server dùng chung)
 └── tests/                solver.ts tìm lời giải cho cả 2 người; levels.test.ts kiểm tra mỗi màn đi được, đủ khó, nhặt được hết ngọc

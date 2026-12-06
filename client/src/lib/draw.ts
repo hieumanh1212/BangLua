@@ -97,14 +97,27 @@ export function renderStatic(level: Level, scale: number): Backdrop {
 
 // ───────────────────────── Phần động ─────────────────────────
 
-function drawPools(ctx: Ctx, level: Level, t: number) {
+type PoolTile = { c: (typeof POOL_COLORS)[string]; cx: number; cy: number };
+
+/** Danh sách ô hồ của mỗi màn, lập một lần thay vì quét cả bản đồ mỗi khung hình */
+const poolTiles = new WeakMap<Level, PoolTile[]>();
+
+function poolsOf(level: Level): PoolTile[] {
+  let list = poolTiles.get(level);
+  if (list) return list;
+  list = [];
   for (let cy = 0; cy < ROWS; cy++) {
-    const row = level.tiles[cy];
     for (let cx = 0; cx < COLS; cx++) {
-      const c = POOL_COLORS[row[cx]];
-      if (c) drawPoolTile(ctx, c, cx, cy, t);
+      const c = POOL_COLORS[level.tiles[cy][cx]];
+      if (c) list.push({ c, cx, cy });
     }
   }
+  poolTiles.set(level, list);
+  return list;
+}
+
+function drawPools(ctx: Ctx, level: Level, t: number) {
+  for (const p of poolsOf(level)) drawPoolTile(ctx, p.c, p.cx, p.cy, t);
 }
 
 /** Gradient theo (màu, hàng) dùng lại mỗi khung hình, đỡ tốn cho điện thoại */
