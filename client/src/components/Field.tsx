@@ -8,7 +8,7 @@ import { whileHidden } from '../lib/hiddenTicker';
 import type { Input } from '../lib/input';
 import { isLite } from '../lib/perf';
 import type { GameState, Live } from '../lib/useGame';
-import { LocalSim, remotePose, type Pose } from '../lib/world';
+import { LocalSim, remotePose, remoteTime, type Pose } from '../lib/world';
 
 interface Props {
   stateRef: MutableRefObject<GameState>;
@@ -33,10 +33,16 @@ function remoteSince(room: RoomView): number {
   return room.phase === 'play' ? room.startedAt - 1000 : 0;
 }
 
-function actorsOf(room: RoomView, you: string, sim: LocalSim, live: Live, now: number): Actor[] {
+/** Vị trí vẽ người kia: theo đồng hồ phát lại riêng (chưa có gói nào thì theo giờ server) */
+function otherPose(room: RoomView, p: PlayerView, live: Live, now: number, perfNow: number): Pose {
+  const t = remoteTime(live.clock.get(p.id), perfNow) ?? now;
+  return remotePose(live.remote.get(p.id), t, remoteSince(room)) ?? spawnPose(room, p);
+}
+
+function actorsOf(room: RoomView, you: string, sim: LocalSim, live: Live, now: number, perfNow: number): Actor[] {
   return room.players.map((p) => {
-    const mine = p.id === you && sim.body;
-    const pose = mine ? sim.body! : remotePose(live.remote.get(p.id), now, remoteSince(room)) ?? spawnPose(room, p);
+    const mine = p.id === you ? sim.pose() : null;
+    const pose = mine ?? otherPose(room, p, live, now, perfNow);
     return { hero: p.hero, skin: p.skin, pose, ghost: !p.connected, mine: p.id === you };
   });
 }
@@ -93,7 +99,7 @@ export function Field({ stateRef, live, input, send, sim, zoomed, children }: Pr
       const cur = simulate(perfNow);
       if (!cur) return;
       const { room, me, now } = cur;
-      const actors = actorsOf(room, me.id, sim, live.current, now);
+      const actors = actorsOf(room, me.id, sim, live.current, now, perfNow);
       const zoom = zoomRef.current ? ZOOM : 1;
       cam.follow(actors.find((a) => a.mine)!.pose, zoom, `${room.level}:${room.seq}:${zoom}`, dt);
       cam.apply(ctx, scale);

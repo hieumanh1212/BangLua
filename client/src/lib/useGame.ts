@@ -4,6 +4,7 @@ import { wsUrl } from './config';
 import { Connection, type Status } from './connection';
 import { getPlayerId } from './identity';
 import { sfx } from './sfx';
+import { noteArrival, type RemoteClock } from './world';
 
 export interface Notice {
   id: number;
@@ -31,8 +32,12 @@ export interface Bubble {
 export interface Live {
   /** Vị trí gần đây của người kia, theo giờ server */
   remote: Map<string, Snapshot[]>;
+  /** Đồng hồ phát lại vị trí của từng người kia */
+  clock: Map<string, RemoteClock>;
   bubbles: Bubble[];
 }
+
+const emptyLive = (): Live => ({ remote: new Map(), clock: new Map(), bubbles: [] });
 
 const initial: GameState = { status: 'connecting', you: null, room: null, error: null, notice: null, offset: 0 };
 const REMOTE_KEEP = 30;
@@ -78,8 +83,12 @@ function reduce(s: GameState, m: ServerMsg): GameState {
 function pushRemote(live: Live, id: string, s: Snapshot) {
   const buf = live.remote.get(id) ?? [];
   const last = buf[buf.length - 1];
-  if (last && s.t <= last.t) buf.length = 0; // người kia vừa chơi lại / đồng hồ nhảy
+  if (last && s.t <= last.t) {
+    buf.length = 0; // người kia vừa chơi lại / đồng hồ nhảy
+    live.clock.delete(id);
+  }
   buf.push(s);
+  live.clock.set(id, noteArrival(live.clock.get(id), s.t, performance.now()));
   if (buf.length > REMOTE_KEEP) buf.shift();
   live.remote.set(id, buf);
 }
@@ -97,13 +106,13 @@ export function useGame(code: string, create: boolean, name: string) {
   const connRef = useRef<Connection | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
-  const live = useRef<Live>({ remote: new Map(), bubbles: [] });
+  const live = useRef<Live>(emptyLive());
   const nameRef = useRef(name);
   nameRef.current = name;
 
   useEffect(() => {
     setState(initial);
-    live.current = { remote: new Map(), bubbles: [] };
+    live.current = emptyLive();
     const onMessage = (m: ServerMsg) => {
       if (m.t === 'pos') return pushRemote(live.current, m.id, m.s);
       if (m.t === 'react') return addBubble(live.current, stateRef.current.room, m.from, m.emoji);
